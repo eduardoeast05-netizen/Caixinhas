@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💰 Caixinhas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #F5F0E8; font-family: 'Nunito', sans-serif; }
+    #app { max-width: 600px; margin: 0 auto; padding: 24px 16px 60px; }
+    .titulo { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #1A202C; }
+    .subtitulo { font-size: 13px; color: #718096; margin-top: 2px; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .btn-icon { background: transparent; border: 1.5px solid #CBD5E0; border-radius: 8px; padding: 6px 14px; font-size: 13px; color: #718096; cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 700; transition: all 0.15s; }
+    .btn-icon:hover { background: #2D3748; color: white; border-color: #2D3748; }
+    .btn-icons { display: flex; gap: 8px; }
+    .card { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.07); overflow: hidden; margin-bottom: 16px; transition: transform 0.2s, box-shadow 0.2s; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+    .card-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px 12px; border-bottom: 1px solid #F0EDE8; }
+    .card-nome { font-weight: 800; font-size: 15px; color: #2D3748; }
+    .card-total { font-weight: 700; font-size: 14px; margin-top: 1px; }
+    .cat-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-radius: 8px; margin: 0 8px; cursor: pointer; transition: all 0.15s; }
+    .cat-row:hover { filter: brightness(0.97); transform: translateX(2px); }
+    .cat-nome { font-size: 14px; color: #4A5568; font-weight: 600; }
+    .cat-pct { font-size: 11px; font-weight: 700; margin-top: 1px; }
+    .cat-right { display: flex; align-items: center; gap: 12px; }
+    .cat-saldo { font-size: 14px; font-weight: 800; }
+    .btn-menos { width: 28px; height: 28px; border-radius: 50%; border: none; color: white; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: all 0.15s; }
+    .btn-menos:hover { transform: scale(1.08); opacity: 0.9; }
+    .total-geral { margin-top: 24px; background: #1A202C; border-radius: 16px; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .total-label { color: #A0AEC0; font-size: 14px; font-weight: 600; }
+    .total-valor { color: white; font-size: 22px; font-weight: 900; }
+    .resumo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .resumo-card { background: white; border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+    .resumo-label { font-size: 12px; color: #718096; font-weight: 700; margin-bottom: 4px; }
+    .resumo-valor { font-size: 22px; font-weight: 900; color: #1A202C; }
+    .resumo-sub { font-size: 11px; color: #A0AEC0; margin-top: 2px; }
+    .progress-box { background: white; border-radius: 16px; padding: 16px 20px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+    .progress-bar { height: 10px; background: #EDF2F7; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+    .alerta { border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; animation: fadeIn 0.2s ease; }
+    .modal { background: white; border-radius: 20px; width: 100%; max-width: 400px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
+    .modal-header { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; }
+    .modal-titulo { color: white; font-weight: 800; font-size: 15px; }
+    .btn-fechar { background: rgba(255,255,255,0.2); border: none; color: white; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font-size: 13px; font-weight: 700; font-family: 'Nunito', sans-serif; }
+    .modal-body { padding: 24px; }
+    .label { display: block; font-size: 12px; font-weight: 700; color: #718096; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .input { width: 100%; border: 2px solid #E2E8F0; border-radius: 12px; padding: 12px 16px; font-size: 20px; font-weight: 800; color: #1A202C; font-family: 'Nunito', sans-serif; margin-bottom: 16px; background: white; }
+    .input:focus { outline: none; border-color: #A0AEC0; }
+    .input-sm { font-size: 15px !important; font-weight: 600 !important; padding: 10px 14px !important; }
+    .btn-confirmar { width: 100%; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 800; color: white; cursor: pointer; font-family: 'Nunito', sans-serif; }
+    .btn-confirmar:disabled { opacity: 0.5; cursor: not-allowed; }
+    .quem-grid { display: flex; gap: 8px; margin-bottom: 16px; }
+    .quem-btn { flex: 1; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: 'Nunito', sans-serif; transition: all 0.15s; }
+    .filtro-btn { border: 1.5px solid; border-radius: 99px; padding: 6px 14px; font-size: 13px; cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 700; }
+    .acao-btn { border: 1.5px solid; border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 700; background: transparent; }
+    .hist-item { background: white; border-radius: 14px; padding: 14px 18px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2D3748; color: white; padding: 12px 24px; border-radius: 100px; font-size: 14px; font-weight: 700; z-index: 200; white-space: nowrap; box-shadow: 0 8px 30px rgba(0,0,0,0.2); animation: slideUp 0.3s ease; }
+    .orc-box { background: white; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+    .datas-grid { display: flex; gap: 12px; margin-bottom: 8px; }
+    .datas-col { flex: 1; }
+    .info-ciclo { background: #EBF8FF; border: 1.5px solid #90CDF4; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: #2B6CB0; font-weight: 600; }
+    .confirm-preview { background: #F0FFF4; border: 1.5px solid #9AE6B4; border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px; color: #276749; font-weight: 600; }
+    .loading { display: flex; align-items: center; justify-content: center; min-height: 100vh; flex-direction: column; gap: 12px; color: #718096; font-weight: 700; font-size: 16px; }
+    select.input { cursor: pointer; }
+    @keyframes slideUp { from { transform: translateY(20px) translateX(-50%); opacity: 0; } to { transform: translateY(0) translateX(-50%); opacity: 1; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+<div id="app"><div class="loading"><div style="font-size:40px">💰</div>Carregando...</div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDmFHmYa-nOskpNFTHvHGDfTK2Oo6CmIF8",
+  authDomain: "caixinhas-c890d.firebaseapp.com",
+  databaseURL: "https://caixinhas-c890d-default-rtdb.firebaseio.com",
+  projectId: "caixinhas-c890d",
+  storageBucket: "caixinhas-c890d.firebasestorage.app",
+  messagingSenderId: "1047277083772",
+  appId: "1:1047277083772:web:c012dfa7f9b910e6e73df9"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getDatabase(firebaseApp);
+const dbRef = ref(db, "caixinhas");
+
+const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const ESTRUTURA = [
+  { id:1, nome:"Caixinha 1", cor:"#2D6A4F", emoji:"🛒", categorias:[{id:"mercado",nome:"Mercado"},{id:"combustivel",nome:"Combustível"},{id:"farmacia",nome:"Farmácia"}] },
+  { id:2, nome:"Caixinha 2", cor:"#1D3557", emoji:"🎉", categorias:[{id:"lazer",nome:"Lazer"},{id:"pets",nome:"Pets"}] },
+  { id:3, nome:"Caixinha 3", cor:"#6D3A7A", emoji:"👤", categorias:[{id:"alana",nome:"Alana"},{id:"eduardo",nome:"Eduardo"},{id:"diversos",nome:"Diversos"}] },
+];
+const CAT_MAP={}, CAT_COR={}, CAT_CX={}, TODAS_CATS=[];
+ESTRUTURA.forEach(c=>c.categorias.forEach(cat=>{
+  CAT_MAP[cat.id]=cat.nome; CAT_COR[cat.id]=c.cor; CAT_CX[cat.id]=c.id;
+  TODAS_CATS.push({...cat,cor:c.cor,caixinhaId:c.id});
+}));
+
+const fmt = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const fmtDH = iso => { const d=new Date(iso); return d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); };
+const parseDt = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const toInput = d => { const dt=new Date(d); return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`; };
+const fmtBR = s => { const d=parseDt(s); return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`; };
+const defInicio = () => { const h=new Date(),dia=h.getDate(); return dia>=22?toInput(new Date(h.getFullYear(),h.getMonth(),22)):toInput(new Date(h.getFullYear(),h.getMonth()-1,22)); };
+const defFim = ini => { const d=parseDt(ini); return toInput(new Date(d.getFullYear(),d.getMonth()+1,21)); };
+const nomeCiclo = (ini,fim) => { if(!ini||!fim)return""; const f=parseDt(fim); return `${MESES[f.getMonth()]} · ${fmtBR(ini)} – ${fmtBR(fim)}`; };
+const calcDias = (ini,fim) => { if(!ini||!fim)return{rest:0,total:0,passados:0}; const hoje=new Date();hoje.setHours(0,0,0,0);const i=parseDt(ini),f=parseDt(fim),total=Math.round((f-i)/86400000)+1,passados=Math.max(0,Math.round((hoje-i)/86400000));return{rest:Math.max(0,total-passados),total,passados}; };
+const totalCx = c => c.categorias.reduce((s,cat)=>s+cat.saldo,0);
+const pctGasto = (atual,ini) => (!ini||ini<=0)?0:Math.round(((ini-atual)/ini)*100);
+const nivelAlerta = pct => pct>=90?"critico":pct>=80?"alerta":null;
+
+let state = {
+  tela:"loading", caixinhas:null, saldosIniciais:{}, orcamento:0, orcamentoInicial:0,
+  cicloInicio:"", cicloFim:"", historico:[], modal:null, modalData:null,
+  valor:"", descricao:"", quem:"Eduardo", filtroHist:"todos", confirmExcluir:null,
+  remanejoDe:"", remanejoPara:"", remanejoValor:"",
+  configSaldos:{}, orcConfig:"", configInicio:defInicio(), configFim:defFim(defInicio()),
+  toastMsg:null, toastTimer:null,
+};
+
+function ss(patch){ state={...state,...patch}; render(); }
+function showToast(msg){ if(state.toastTimer)clearTimeout(state.toastTimer); const t=setTimeout(()=>ss({toastMsg:null,toastTimer:null}),3500); ss({toastMsg:msg,toastTimer:t}); }
+async function saveDB(data){ try{ await set(dbRef,data); }catch(e){ console.error(e); } }
+function dbSnap(){ return {caixinhas:state.caixinhas,saldosIniciais:state.saldosIniciais,orcamento:state.orcamento,orcamentoInicial:state.orcamentoInicial,cicloInicio:state.cicloInicio,cicloFim:state.cicloFim,historico:state.historico}; }
+function getCatSaldo(id){ for(const c of(state.caixinhas||[])){const cat=c.categorias.find(x=>x.id===id);if(cat)return cat.saldo;} return 0; }
+
+onValue(dbRef, snap => {
+  const data = snap.val();
+  if(data&&data.caixinhas){ ss({tela:"principal",caixinhas:data.caixinhas,saldosIniciais:data.saldosIniciais||{},orcamento:data.orcamento||0,orcamentoInicial:data.orcamentoInicial||0,cicloInicio:data.cicloInicio||"",cicloFim:data.cicloFim||"",historico:data.historico||[]}); }
+  else if(state.tela==="loading"){ ss({tela:"configurar"}); }
+});
+
+async function aplicarMes(){
+  const novasCx=ESTRUTURA.map(c=>({...c,categorias:c.categorias.map(cat=>({...cat,saldo:parseFloat(String(state.configSaldos[cat.id]||"").replace(",","."))||0}))}));
+  const orc=parseFloat(String(state.orcConfig).replace(",","."))||0;
+  const si={}; novasCx.forEach(c=>c.categorias.forEach(cat=>{si[cat.id]=cat.saldo;}));
+  const nd={caixinhas:novasCx,saldosIniciais:si,orcamento:orc,orcamentoInicial:orc,cicloInicio:state.configInicio,cicloFim:state.configFim,historico:state.historico};
+  await saveDB(nd); ss({...nd,tela:"principal"}); showToast("Ciclo configurado!");
+}
+async function registrarGasto(){
+  const v=parseFloat(state.valor.replace(",",".")); if(isNaN(v)||v<=0||!state.modalData)return;
+  const novasCx=state.caixinhas.map(c=>c.id===state.modalData.caixinhaId?{...c,categorias:c.categorias.map(cat=>cat.id===state.modalData.categoriaId?{...cat,saldo:Math.max(0,cat.saldo-v)}:cat)}:c);
+  const reg={id:Date.now(),data:new Date().toISOString(),categoriaId:state.modalData.categoriaId,valor:v,descricao:state.descricao.trim(),quem:state.quem};
+  const hist=[reg,...(state.historico||[])];
+  await saveDB({...dbSnap(),caixinhas:novasCx,historico:hist});
+  ss({caixinhas:novasCx,historico:hist,modal:null,modalData:null,valor:"",descricao:""});
+  showToast(`${fmt(v)} descontado de ${CAT_MAP[state.modalData.categoriaId]}`);
+}
+async function salvarEdicao(){
+  const v=parseFloat(state.valor.replace(",",".")); if(isNaN(v)||v<=0||!state.modalData)return;
+  const diff=v-state.modalData.valor;
+  const novasCx=state.caixinhas.map(c=>({...c,categorias:c.categorias.map(cat=>cat.id===state.modalData.categoriaId?{...cat,saldo:Math.max(0,cat.saldo-diff)}:cat)}));
+  const hist=state.historico.map(h=>h.id===state.modalData.id?{...h,valor:v,descricao:state.descricao.trim(),quem:state.quem}:h);
+  await saveDB({...dbSnap(),caixinhas:novasCx,historico:hist});
+  ss({caixinhas:novasCx,historico:hist,modal:null,modalData:null,valor:"",descricao:""}); showToast("Lançamento atualizado!");
+}
+async function excluirLanc(id){
+  const lanc=state.historico.find(h=>h.id===id);
+  const novasCx=state.caixinhas.map(c=>({...c,categorias:c.categorias.map(cat=>cat.id===lanc.categoriaId?{...cat,saldo:cat.saldo+lanc.valor}:cat)}));
+  const hist=state.historico.filter(h=>h.id!==id);
+  await saveDB({...dbSnap(),caixinhas:novasCx,historico:hist});
+  ss({caixinhas:novasCx,historico:hist,confirmExcluir:null}); showToast("Lançamento removido!");
+}
+async function confirmarRemanejar(){
+  const v=parseFloat(state.remanejoValor.replace(",",".")); if(!state.remanejoDe||!state.remanejoPara||isNaN(v)||v<=0)return;
+  const catDe=TODAS_CATS.find(c=>c.id===state.remanejoDe);
+  const saldoDe=state.caixinhas.find(c=>c.id===catDe.caixinhaId)?.categorias.find(c=>c.id===state.remanejoDe)?.saldo||0;
+  if(v>saldoDe){showToast("Saldo insuficiente!");return;}
+  const novasCx=state.caixinhas.map(c=>({...c,categorias:c.categorias.map(cat=>{if(cat.id===state.remanejoDe)return{...cat,saldo:cat.saldo-v};if(cat.id===state.remanejoPara)return{...cat,saldo:cat.saldo+v};return cat;})}));
+  const reg={id:Date.now(),data:new Date().toISOString(),categoriaId:state.remanejoDe,valor:0,descricao:`↔ Remanejado ${fmt(v)} para ${CAT_MAP[state.remanejoPara]}`,quem:"Sistema",isRemanejar:true};
+  const hist=[reg,...(state.historico||[])];
+  await saveDB({...dbSnap(),caixinhas:novasCx,historico:hist});
+  ss({caixinhas:novasCx,historico:hist,modal:null,remanejoDe:"",remanejoPara:"",remanejoValor:""}); showToast(`${fmt(v)} remanejado!`);
+}
+function abrirConfigurar(){
+  const cs={}; if(state.caixinhas){state.caixinhas.forEach(c=>c.categorias.forEach(cat=>{cs[cat.id]=state.saldosIniciais[cat.id]>0?String(state.saldosIniciais[cat.id]):"";}))}
+  else{ESTRUTURA.forEach(c=>c.categorias.forEach(cat=>{cs[cat.id]="";}));}
+  ss({tela:"configurar",configSaldos:cs,orcConfig:state.orcamentoInicial?String(state.orcamentoInicial):"",configInicio:state.cicloInicio||defInicio(),configFim:state.cicloFim||defFim(defInicio())});
+}
+
+// DOM helpers
+function h(tag,attrs,...children){
+  const el=document.createElement(tag);
+  if(attrs)Object.entries(attrs).forEach(([k,v])=>{
+    if(k==="className")el.className=v;
+    else if(k==="style")Object.assign(el.style,v);
+    else if(k.startsWith("on"))el.addEventListener(k.slice(2).toLowerCase(),v);
+    else el.setAttribute(k,v);
+  });
+  children.flat(Infinity).forEach(c=>{if(c==null||c===false)return;el.appendChild(typeof c==="string"?document.createTextNode(c):c);});
+  return el;
+}
+function mkInput(type,val,onChange,placeholder,cls,autoFocus){
+  const el=h("input",{className:"input"+(cls?" "+cls:""),type,placeholder,value:val||""});
+  el.addEventListener("input",e=>onChange(e.target.value));
+  if(autoFocus)setTimeout(()=>el.focus(),80);
+  return el;
+}
+function mkSelect(val,onChange,options){
+  const el=h("select",{className:"input input-sm",style:{cursor:"pointer"}},h("option",{value:""},"Selecione..."),
+    ...options.map(o=>{const opt=h("option",{value:o.value},o.label);if(o.value===val)opt.selected=true;return opt;}));
+  el.addEventListener("change",e=>onChange(e.target.value)); return el;
+}
+function mkOverlay(onClose,content){
+  const ov=h("div",{className:"overlay",onClick:onClose});
+  content.addEventListener("click",e=>e.stopPropagation()); ov.appendChild(content); return ov;
+}
+function quemBtns(cor){
+  return h("div",{className:"quem-grid"},...["Eduardo","Alana"].map(p=>h("button",{className:"quem-btn",
+    style:{border:`2px solid ${state.quem===p?cor:"#E2E8F0"}`,background:state.quem===p?cor+"18":"white",color:state.quem===p?cor:"#718096"},
+    onClick:()=>ss({quem:p})},`👤 ${p}`)));
+}
+
+function render(){
+  const app=document.getElementById("app"); app.innerHTML="";
+  if(state.tela==="loading"){app.appendChild(h("div",{className:"loading"},h("div",{style:{fontSize:"40px"}},"💰"),"Carregando..."));return;}
+  if(state.tela==="historico"){app.appendChild(renderHistorico());return;}
+  if(state.tela==="configurar"){app.appendChild(renderConfigurar());return;}
+  app.appendChild(renderPrincipal());
+}
+
+function renderPrincipal(){
+  const {caixinhas,saldosIniciais,orcamentoInicial,cicloInicio,cicloFim,toastMsg}=state;
+  const totalGeral=(caixinhas||[]).reduce((s,c)=>s+totalCx(c),0);
+  const pctTotal=orcamentoInicial>0?Math.round(((orcamentoInicial-totalGeral)/orcamentoInicial)*100):0;
+  const {rest,total,passados}=calcDias(cicloInicio,cicloFim);
+  const gastoTotal=orcamentoInicial-totalGeral, gastoDiario=passados>0?gastoTotal/passados:0;
+  const projecaoSobra=orcamentoInicial-(gastoDiario*total);
+  const alertas=[];
+  if(caixinhas){
+    caixinhas.forEach(c=>c.categorias.forEach(cat=>{const si=saldosIniciais[cat.id];if(!si)return;const pct=pctGasto(cat.saldo,si);if(pct>=80)alertas.push({nome:cat.nome,pct,cor:c.cor});}));
+    if(pctTotal>=80)alertas.push({nome:"Total geral",pct:pctTotal,cor:"#E53E3E"});
+  }
+  const wrap=h("div",{});
+  wrap.appendChild(h("div",{className:"header"},
+    h("div",{},h("h1",{className:"titulo"},"💰 Caixinhas"),h("p",{className:"subtitulo"},nomeCiclo(cicloInicio,cicloFim))),
+    h("div",{className:"btn-icons"},
+      h("button",{className:"btn-icon",onClick:()=>ss({tela:"historico",filtroHist:"todos"})},"📋"),
+      h("button",{className:"btn-icon",onClick:()=>ss({modal:"remanejar",remanejoDe:"",remanejoPara:"",remanejoValor:""})},"↔"),
+      h("button",{className:"btn-icon",onClick:abrirConfigurar},"⚙")
+    )
+  ));
+  wrap.appendChild(h("div",{className:"resumo-grid"},
+    h("div",{className:"resumo-card"},h("div",{className:"resumo-label"},"⏳ DIAS RESTANTES"),h("div",{className:"resumo-valor",style:{color:rest<=5?"#E53E3E":rest<=10?"#ED8936":"#2D6A4F"}},String(rest)),h("div",{className:"resumo-sub"},`de ${total} dias`)),
+    h("div",{className:"resumo-card"},h("div",{className:"resumo-label"},"📊 GASTO/DIA"),h("div",{className:"resumo-valor"},passados>0?fmt(gastoDiario):"—"),
+      h("div",{className:"resumo-sub",style:{color:projecaoSobra<0?"#E53E3E":"#A0AEC0",fontWeight:projecaoSobra<0?700:400}},passados>0?(projecaoSobra>=0?`Sobram ${fmt(projecaoSobra)}`:`⚠ Faltam ${fmt(Math.abs(projecaoSobra))}`):"Sem gastos ainda"))
+  ));
+  alertas.forEach(a=>wrap.appendChild(h("div",{className:"alerta",style:{background:a.pct>=90?"#FFF5F5":"#FFFBEB",border:`1.5px solid ${a.pct>=90?"#FC8181":"#F6AD55"}`}},
+    h("span",{style:{fontSize:"18px"}},a.pct>=90?"🚨":"⚠️"),h("span",{style:{fontSize:"13px",fontWeight:700,color:a.pct>=90?"#C53030":"#C05621"}},`${a.nome} — ${a.pct}% utilizado${a.pct>=90?" · Limite quase atingido!":""}`))));
+  if(orcamentoInicial>0){
+    wrap.appendChild(h("div",{className:"progress-box"},
+      h("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:"8px"}},h("span",{style:{fontSize:"13px",color:"#718096",fontWeight:600}},"Orçamento do ciclo"),h("span",{style:{fontSize:"13px",fontWeight:800,color:pctTotal>=90?"#E53E3E":pctTotal>=80?"#ED8936":"#1A202C"}},`${pctTotal}% usado`)),
+      h("div",{className:"progress-bar"},h("div",{className:"progress-fill",style:{width:`${Math.min(100,pctTotal)}%`,background:pctTotal>=90?"#E53E3E":pctTotal>=80?"#ED8936":"#2D6A4F"}})),
+      h("div",{style:{display:"flex",justifyContent:"space-between",marginTop:"6px"}},h("span",{style:{fontSize:"12px",color:"#A0AEC0"}},`Restante: ${fmt(totalGeral)}`),h("span",{style:{fontSize:"12px",color:"#A0AEC0"}},`Total: ${fmt(orcamentoInicial)}`))
+    ));
+  }
+  (caixinhas||[]).forEach(c=>{
+    const card=h("div",{className:"card",style:{borderTop:`4px solid ${c.cor}`}},
+      h("div",{className:"card-header"},h("span",{style:{fontSize:"22px"}},c.emoji),h("div",{},h("div",{className:"card-nome"},c.nome),h("div",{className:"card-total",style:{color:c.cor}},fmt(totalCx(c)))))
+    );
+    const list=h("div",{style:{padding:"8px 0"}});
+    c.categorias.forEach(cat=>{
+      const si=saldosIniciais[cat.id]||0,pct=pctGasto(cat.saldo,si),nivel=nivelAlerta(pct);
+      list.appendChild(h("div",{className:"cat-row",style:{background:nivel==="critico"?"#FFF5F5":nivel==="alerta"?"#FFFBEB":"transparent"},
+        onClick:()=>ss({modal:"gasto",modalData:{caixinhaId:c.id,categoriaId:cat.id,nome:cat.nome,saldo:cat.saldo},valor:"",descricao:""})},
+        h("div",{style:{display:"flex",alignItems:"center",gap:"6px"}},
+          nivel==="critico"?h("span",{style:{fontSize:"14px"}},"🚨"):nivel==="alerta"?h("span",{style:{fontSize:"14px"}},"⚠️"):null,
+          h("div",{},h("div",{className:"cat-nome"},cat.nome),si>0?h("div",{className:"cat-pct",style:{color:nivel==="critico"?"#E53E3E":nivel==="alerta"?"#C05621":"#A0AEC0"}},`${pct}% usado`):null)
+        ),
+        h("div",{className:"cat-right"},
+          h("span",{className:"cat-saldo",style:{color:nivel==="critico"?"#E53E3E":nivel==="alerta"?"#C05621":"#2D3748"}},fmt(cat.saldo)),
+          h("button",{className:"btn-menos",style:{background:c.cor},onClick:e=>{e.stopPropagation();ss({modal:"gasto",modalData:{caixinhaId:c.id,categoriaId:cat.id,nome:cat.nome,saldo:cat.saldo},valor:"",descricao:""});}},"−")
+        )
+      ));
+    });
+    card.appendChild(list); wrap.appendChild(card);
+  });
+  wrap.appendChild(h("div",{className:"total-geral"},h("span",{className:"total-label"},"Total restante"),h("span",{className:"total-valor"},fmt(totalGeral))));
+  if(state.modal==="gasto"&&state.modalData){
+    const md=state.modalData,cor=CAT_COR[md.categoriaId];
+    wrap.appendChild(mkOverlay(()=>ss({modal:null,modalData:null,valor:"",descricao:""}),
+      h("div",{className:"modal"},
+        h("div",{className:"modal-header",style:{background:cor}},h("span",{className:"modal-titulo"},`Registrar — ${md.nome}`),h("button",{className:"btn-fechar",onClick:()=>ss({modal:null,modalData:null,valor:"",descricao:""})},"✕")),
+        h("div",{className:"modal-body"},
+          h("div",{style:{fontSize:"13px",color:"#718096",marginBottom:"16px"}},"Saldo atual: ",h("strong",{},fmt(md.saldo))),
+          h("label",{className:"label"},"Quem está pagando?"),quemBtns(cor),
+          h("label",{className:"label"},"Valor (R$)"),mkInput("number",state.valor,v=>ss({valor:v}),"0,00","",true),
+          h("label",{className:"label"},"Descrição (opcional)"),mkInput("text",state.descricao,v=>ss({descricao:v}),"Ex: Supermercado Extra","input-sm"),
+          h("button",{className:"btn-confirmar",style:{background:cor},disabled:!state.valor||parseFloat(state.valor.replace(",","."))<= 0,onClick:registrarGasto},"Descontar")
+        )
+      )
+    ));
+  }
+  if(state.modal==="remanejar"){
+    const v=parseFloat(state.remanejoValor.replace(",","."))||0;
+    wrap.appendChild(mkOverlay(()=>ss({modal:null}),
+      h("div",{className:"modal"},
+        h("div",{className:"modal-header",style:{background:"#744210"}},h("span",{className:"modal-titulo"},"↔ Remanejar saldo"),h("button",{className:"btn-fechar",onClick:()=>ss({modal:null})},"✕")),
+        h("div",{className:"modal-body"},
+          h("p",{style:{fontSize:"13px",color:"#718096",marginBottom:"16px"}},"Transfira saldo entre categorias."),
+          h("label",{className:"label"},"De qual categoria?"),mkSelect(state.remanejoDe,v=>ss({remanejoDe:v}),TODAS_CATS.map(cat=>({value:cat.id,label:`${cat.nome} — ${fmt(getCatSaldo(cat.id))}`}))),
+          h("label",{className:"label"},"Para qual categoria?"),mkSelect(state.remanejoPara,v=>ss({remanejoPara:v}),TODAS_CATS.filter(c=>c.id!==state.remanejoDe).map(cat=>({value:cat.id,label:`${cat.nome} — ${fmt(getCatSaldo(cat.id))}`}))),
+          h("label",{className:"label"},"Valor (R$)"),mkInput("number",state.remanejoValor,v=>ss({remanejoValor:v}),"0,00"),
+          state.remanejoDe&&state.remanejoPara&&v>0?h("div",{className:"confirm-preview"},`${fmt(v)} de `,h("strong",{},CAT_MAP[state.remanejoDe])," → ",h("strong",{},CAT_MAP[state.remanejoPara])):null,
+          h("button",{className:"btn-confirmar",style:{background:"#744210"},disabled:!state.remanejoDe||!state.remanejoPara||v<=0,onClick:confirmarRemanejar},"Confirmar remanejamento")
+        )
+      )
+    ));
+  }
+  if(toastMsg)wrap.appendChild(h("div",{className:"toast"},`✓ ${toastMsg}`));
+  return wrap;
+}
+
+function renderHistorico(){
+  const {historico,filtroHist,toastMsg,modal,modalData,valor,descricao,quem,confirmExcluir}=state;
+  const hf=filtroHist==="todos"?historico:historico.filter(h=>h.quem===filtroHist);
+  const totalHist=hf.filter(h=>!h.isRemanejar).reduce((s,h)=>s+h.valor,0);
+  const wrap=h("div",{});
+  wrap.appendChild(h("div",{className:"header"},h("div",{},h("h1",{className:"titulo"},"💰 Caixinhas"),h("p",{className:"subtitulo"},"Histórico")),h("button",{className:"btn-icon",onClick:()=>ss({tela:"principal"})},"← Voltar")));
+  const filtros=h("div",{style:{display:"flex",gap:"8px",marginBottom:"16px",flexWrap:"wrap"}});
+  ["todos","Eduardo","Alana"].forEach(f=>filtros.appendChild(h("button",{className:"filtro-btn",style:{background:filtroHist===f?"#1A202C":"white",color:filtroHist===f?"white":"#718096",borderColor:filtroHist===f?"#1A202C":"#E2E8F0"},onClick:()=>ss({filtroHist:f})},f==="todos"?"👥 Todos":f==="Eduardo"?"👤 Eduardo":"👤 Alana")));
+  wrap.appendChild(filtros);
+  wrap.appendChild(h("div",{style:{background:"white",borderRadius:"16px",padding:"14px 20px",marginBottom:"16px",boxShadow:"0 4px 20px rgba(0,0,0,0.07)",display:"flex",justifyContent:"space-between",alignItems:"center"}},h("span",{style:{fontSize:"13px",color:"#718096",fontWeight:600}},`${hf.length} lançamentos`),h("span",{style:{fontSize:"16px",fontWeight:900,color:"#E53E3E"}},fmt(totalHist))));
+  if(hf.length===0){wrap.appendChild(h("div",{style:{textAlign:"center",color:"#A0AEC0",marginTop:"40px",fontWeight:600}},"Nenhum gasto registrado ainda"));}
+  else hf.forEach(item=>{
+    wrap.appendChild(h("div",{className:"hist-item",style:{borderLeft:`4px solid ${item.isRemanejar?"#CBD5E0":CAT_COR[item.categoriaId]}`}},
+      h("div",{style:{flex:1}},
+        h("div",{style:{display:"flex",alignItems:"center",gap:"8px",marginBottom:"3px",flexWrap:"wrap"}},
+          h("span",{style:{fontWeight:800,fontSize:"14px",color:item.isRemanejar?"#718096":"#1A202C"}},item.isRemanejar?"↔ Remanejamento":CAT_MAP[item.categoriaId]),
+          !item.isRemanejar?h("span",{style:{fontSize:"11px",background:"#F0EDE8",borderRadius:"99px",padding:"2px 8px",color:"#718096",fontWeight:700}},item.quem):null
+        ),
+        item.descricao?h("div",{style:{fontSize:"13px",color:"#718096",marginBottom:"2px"}},item.descricao):null,
+        h("div",{style:{fontSize:"12px",color:"#A0AEC0"}},fmtDH(item.data))
+      ),
+      !item.isRemanejar?h("div",{style:{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:"8px"}},
+        h("div",{style:{fontWeight:900,fontSize:"15px",color:"#E53E3E"}},`−${fmt(item.valor)}`),
+        h("div",{style:{display:"flex",gap:"6px"}},
+          h("button",{className:"acao-btn",style:{color:"#1D3557",borderColor:"#1D3557"},onClick:()=>ss({modal:"editarLanc",modalData:item,valor:String(item.valor),descricao:item.descricao||"",quem:item.quem||"Eduardo"})},"✏"),
+          h("button",{className:"acao-btn",style:{color:"#E53E3E",borderColor:"#E53E3E"},onClick:()=>ss({confirmExcluir:item})},"🗑")
+        )
+      ):null
+    ));
+  });
+  if(modal==="editarLanc"&&modalData){
+    const cor=CAT_COR[modalData.categoriaId];
+    wrap.appendChild(mkOverlay(()=>ss({modal:null,modalData:null,valor:"",descricao:""}),
+      h("div",{className:"modal"},
+        h("div",{className:"modal-header",style:{background:cor}},h("span",{className:"modal-titulo"},"Editar lançamento"),h("button",{className:"btn-fechar",onClick:()=>ss({modal:null,modalData:null,valor:"",descricao:""})},"✕")),
+        h("div",{className:"modal-body"},
+          h("div",{style:{fontWeight:800,fontSize:"16px",color:"#1A202C",marginBottom:"12px"}},CAT_MAP[modalData.categoriaId]),
+          h("label",{className:"label"},"Quem pagou?"),quemBtns(cor),
+          h("label",{className:"label"},"Valor (R$)"),mkInput("number",valor,v=>ss({valor:v}),"0,00","",true),
+          h("label",{className:"label"},"Descrição"),mkInput("text",descricao,v=>ss({descricao:v}),"Ex: Supermercado Extra","input-sm"),
+          h("button",{className:"btn-confirmar",style:{background:cor},disabled:!valor||parseFloat(valor.replace(",","."))<= 0,onClick:salvarEdicao},"Salvar alterações")
+        )
+      )
+    ));
+  }
+  if(confirmExcluir){
+    wrap.appendChild(mkOverlay(()=>ss({confirmExcluir:null}),
+      h("div",{className:"modal",style:{maxWidth:"340px"}},
+        h("div",{className:"modal-header",style:{background:"#E53E3E"}},h("span",{className:"modal-titulo"},"Excluir lançamento?"),h("button",{className:"btn-fechar",onClick:()=>ss({confirmExcluir:null})},"✕")),
+        h("div",{className:"modal-body"},
+          h("p",{style:{color:"#4A5568",marginBottom:"6px",fontWeight:700}},`${CAT_MAP[confirmExcluir.categoriaId]} — ${fmt(confirmExcluir.valor)}`),
+          confirmExcluir.descricao?h("p",{style:{fontSize:"13px",color:"#718096",marginBottom:"6px"}},confirmExcluir.descricao):null,
+          h("p",{style:{fontSize:"13px",color:"#718096",marginBottom:"20px"}},"O valor será devolvido ao saldo."),
+          h("div",{style:{display:"flex",gap:"10px"}},
+            h("button",{className:"btn-confirmar",style:{background:"#718096",flex:1},onClick:()=>ss({confirmExcluir:null})},"Cancelar"),
+            h("button",{className:"btn-confirmar",style:{background:"#E53E3E",flex:1},onClick:()=>excluirLanc(confirmExcluir.id)},"Excluir")
+          )
+        )
+      )
+    ));
+  }
+  if(toastMsg)wrap.appendChild(h("div",{className:"toast"},`✓ ${toastMsg}`));
+  return wrap;
+}
+
+function renderConfigurar(){
+  const {configSaldos,orcConfig,configInicio,configFim,toastMsg,caixinhas}=state;
+  const orcNum=parseFloat(String(orcConfig).replace(",","."))||0;
+  const totalDist=Object.values(configSaldos).reduce((s,v)=>s+(parseFloat(String(v).replace(",","."))||0),0);
+  const sobra=orcNum-totalDist;
+  const {total}=calcDias(configInicio,configFim);
+  const wrap=h("div",{});
+  wrap.appendChild(h("div",{className:"header"},h("div",{},h("h1",{className:"titulo"},"💰 Caixinhas"),h("p",{className:"subtitulo"},"Configurar ciclo")),caixinhas?h("button",{className:"btn-icon",onClick:()=>ss({tela:"principal"})},"← Voltar"):null));
+  wrap.appendChild(h("div",{className:"info-ciclo"},"📅 Defina o período exato do ciclo do seu cartão"));
+  wrap.appendChild(h("div",{className:"orc-box",style:{marginBottom:"16px"}},
+    h("label",{className:"label",style:{marginBottom:"10px"}},"📅 Período do ciclo"),
+    h("div",{className:"datas-grid"},
+      h("div",{className:"datas-col"},h("label",{className:"label",style:{marginBottom:"4px"}},"Início"),mkInput("date",configInicio,v=>ss({configInicio:v}),"","input-sm")),
+      h("div",{className:"datas-col"},h("label",{className:"label",style:{marginBottom:"4px"}},"Fim"),mkInput("date",configFim,v=>ss({configFim:v}),"","input-sm"))
+    ),
+    configInicio&&configFim?h("div",{style:{fontSize:"13px",color:"#718096",marginTop:"8px"}},`📆 ${nomeCiclo(configInicio,configFim)} · ${total} dias`):null
+  ));
+  wrap.appendChild(h("div",{className:"orc-box"},
+    h("label",{className:"label"},"💵 Orçamento total (R$)"),
+    mkInput("number",orcConfig,v=>ss({orcConfig:v}),"0,00"),
+    orcNum>0?h("div",{style:{display:"flex",justifyContent:"space-between",marginTop:"8px"}},
+      h("span",{style:{fontSize:"13px",color:"#718096"}},"Distribuído: ",h("strong",{},fmt(totalDist))),
+      h("span",{style:{fontSize:"13px",color:sobra<0?"#E53E3E":sobra===0?"#2D6A4F":"#718096",fontWeight:700}},sobra<0?`⚠ Excesso: ${fmt(Math.abs(sobra))}`:sobra===0?"✓ Tudo distribuído":`Restando: ${fmt(sobra)}`)
+    ):null
+  ));
+  ESTRUTURA.forEach(c=>{
+    const sub=c.categorias.reduce((s,cat)=>s+(parseFloat(String(configSaldos[cat.id]||"").replace(",","."))||0),0);
+    wrap.appendChild(h("div",{className:"card",style:{borderTop:`4px solid ${c.cor}`}},
+      h("div",{className:"card-header"},h("span",{style:{fontSize:"20px"}},c.emoji),h("div",{className:"card-nome"},c.nome),h("div",{style:{marginLeft:"auto",fontSize:"13px",color:c.cor,fontWeight:700}},fmt(sub))),
+      h("div",{style:{padding:"8px 16px 16px"}},...c.categorias.map(cat=>h("div",{style:{marginBottom:"10px"}},h("label",{className:"label",style:{marginBottom:"4px"}},cat.nome),mkInput("number",configSaldos[cat.id]||"",v=>ss({configSaldos:{...state.configSaldos,[cat.id]:v}}),"0,00","input-sm"))))
+    ));
+  });
+  wrap.appendChild(h("button",{className:"btn-confirmar",style:{background:"#1A202C",fontSize:"16px",padding:"16px",marginTop:"4px"},onClick:aplicarMes},"✓ Aplicar e iniciar ciclo"));
+  if(toastMsg)wrap.appendChild(h("div",{className:"toast"},`✓ ${toastMsg}`));
+  return wrap;
+}
+
+render();
+</script>
+</body>
+</html>
